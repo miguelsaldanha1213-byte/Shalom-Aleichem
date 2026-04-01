@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
+        <h1 class="text-2xl font-bold text-gray-800 mb-6 text-center">Inventory Manager</h1>
+        
+        <div class="flex gap-2 mb-6">
+            <input 
+                type="text" 
+                id="itemInput" 
+                placeholder="Enter item name..." 
+                class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+            <button 
+                onclick="addItem()" 
+                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition"
+            >
+                Add
+            </button>
+        </div>
+
+        <div id="statusMessage" class="text-sm mb-4 hidden"></div>
+
+        <ul id="itemList" class="space-y-2">
+            </ul>
+
+        <div class="mt-6 pt-6 border-t border-gray-100 flex justify-between items-center">
+            <span id="itemCount" class="text-gray-500 text-sm">0 items in stock</span>
+            <button 
+                onclick="clearAll()" 
+                class="text-red-500 hover:text-red-700 text-sm font-semibold"
+            >
+                Clear All
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let inventory = [];
+
+        const itemInput = document.getElementById('itemInput');
+        const itemList = document.getElementById('itemList');
+        const itemCount = document.getElementById('itemCount');
+        const statusMessage = document.getElementById('statusMessage');
+
+        function updateUI() {
+            itemList.innerHTML = '';
+            inventory.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = "flex justify-between items-center bg-gray-50 p-3 rounded-lg border border-gray-200 group animate-in fade-in duration-300";
+                li.innerHTML = `
+                    <span class="text-gray-700 font-medium">${item}</span>
+                    <button onclick="removeItem(${index})" class="text-gray-400 hover:text-red-500 transition-colors">
+                        Delete
+                    </button>
+                `;
+                itemList.appendChild(li);
+            });
+
+            itemCount.innerText = `${inventory.length} item${inventory.length !== 1 ? 's' : ''} in stock`;
+        }
+
+        function showStatus(msg, isError = false) {
+            statusMessage.innerText = msg;
+            statusMessage.className = `text-sm mb-4 ${isError ? 'text-red-500' : 'text-green-500'}`;
+            statusMessage.classList.remove('hidden');
+            setTimeout(() => statusMessage.classList.add('hidden'), 3000);
+        }
+
+        function addItem() {
+            const val = itemInput.value.trim();
+            if (val) {
+                inventory.push(val);
+                itemInput.value = '';
+                showStatus(`Success: ${val} added.`);
+                updateUI();
+            } else {
+                showStatus("Error: Name cannot be empty.", true);
+            }
+        }
+
+        function removeItem(index) {
+            const removed = inventory.splice(index, 1);
+            showStatus(`Removed: ${removed}.`);
+            updateUI();
+        }
+
+        function clearAll() {
+            if (inventory.length > 0) {
+                inventory = [];
+                showStatus("Inventory cleared.");
+                updateUI();
+            }
+        }
+
+        itemInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addItem();
+        });
+    </script>
+</body>
+</html>
+
